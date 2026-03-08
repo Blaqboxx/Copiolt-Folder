@@ -1,0 +1,28 @@
+{
+    "title": {
+        "selector": "h1",
+        "type": "text"
+    },
+    "description": {
+        "selector": "meta[name='description']",
+        "type": "attr",
+        "attr": "content"
+    },
+    "all_headings": {
+        "selector": "h2, h3",
+        "type": "text",
+        "all": true
+    },
+    "links": {
+        "selector": "a.important-link",
+        "type": "links"
+    },
+    "main_image": {
+        "selector": "img.hero",
+        "type": "images"
+    },
+    "data_table": {
+        "selector": "table.data",
+        "type": "table"
+    }
+}

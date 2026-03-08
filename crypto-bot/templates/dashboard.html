@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Crypto Trading Bot Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            padding: 10px;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .status {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .status.running {
+            background: #10b981;
+            color: white;
+        }
+        
+        .status.stopped {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        
+        button:active {
+            transform: scale(0.95);
+        }
+        
+        .btn-start {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-stop {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .card h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+        
+        .opportunity {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #10b981;
+        }
+        
+        .opportunity.strong-buy {
+            border-left-color: #10b981;
+        }
+        
+        .opportunity.buy {
+            border-left-color: #3b82f6;
+        }
+        
+        .opportunity.hold {
+            border-left-color: #f59e0b;
+        }
+        
+        .opportunity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .symbol {
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        .price {
+            font-size: 18px;
+            color: #666;
+        }
+        
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            font-size: 13px;
+        }
+        
+        .metric {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .metric-label {
+            color: #666;
+        }
+        
+        .metric-value {
+            font-weight: bold;
+        }
+        
+        .positive {
+            color: #10b981;
+        }
+        
+        .negative {
+            color: #ef4444;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        .badge.strong-buy {
+            background: #10b981;
+            color: white;
+        }
+        
+        .badge.buy {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .badge.hold {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .stat-box {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .trade {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .trade-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .trade-type {
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+        
+        .trade-type.buy {
+            background: #10b981;
+            color: white;
+        }
+        
+        .trade-type.sell {
+            background: #ef4444;
+            color: white;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .field {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: #f8fafc;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .field label {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .field input[type="number"] {
+            width: 140px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            font-size: 14px;
+        }
+
+        .field input[type="text"],
+        .field input[type="password"] {
+            width: 240px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            font-size: 14px;
+        }
+
+        .field input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+        }
+
+        .settings-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-secondary {
+            background: #111827;
+            color: white;
+        }
+
+        .hint {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .message {
+            margin-top: 10px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .message.ok {
+            color: #10b981;
+        }
+
+        .message.err {
+            color: #ef4444;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🤖 Crypto Trading Bot</h1>
+        <div id="botStatus" class="status stopped">
+            <span class="status-dot"></span>
+            <span>Stopped</span>
+        </div>
+        <div class="controls">
+            <button class="btn-start" onclick="startBot()">▶️ Start</button>
+            <button class="btn-stop" onclick="stopBot()">⏹️ Stop</button>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h2>📊 Top Opportunities</h2>
+        <div id="opportunities">
+            <div class="loading">Waiting for data...</div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h2>📈 Statistics</h2>
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-value" id="scanCount">0</div>
+                <div class="stat-label">Scans Today</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="tradeCount">0</div>
+                <div class="stat-label">Trades</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="profitLoss">$0.00</div>
+                <div class="stat-label">P/L Today</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="portfolioValue">$0.00</div>
+                <div class="stat-label">Portfolio</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>💼 Open Positions</h2>
+        <div id="portfolio">
+            <div class="loading">No open positions</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>🏦 Coinbase Wallet</h2>
+        <div id="wallet">
+            <div class="loading">Loading wallet...</div>
+        </div>
+        <div class="settings-actions" style="margin-top: 10px;">
+            <button class="btn-secondary" onclick="loadWallet()">↻ Refresh Wallet</button>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h2>💼 Recent Trades</h2>
+        <div id="trades">
+            <div class="loading">No trades yet</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>⚙️ Settings</h2>
+        <div class="settings-grid">
+            <div class="field">
+                <label for="cfg_auto_trading">Auto trading</label>
+                <input id="cfg_auto_trading" type="checkbox" />
+            </div>
+            <div class="field">
+                <label for="cfg_check_interval">Scan interval (sec)</label>
+                <input id="cfg_check_interval" type="number" min="10" max="3600" step="1" />
+            </div>
+            <div class="field">
+                <label for="cfg_min_confidence">Min confidence (0-100)</label>
+                <input id="cfg_min_confidence" type="number" min="0" max="100" step="0.1" />
+            </div>
+            <div class="field">
+                <label for="cfg_max_trade_amount">Max trade amount (USD)</label>
+                <input id="cfg_max_trade_amount" type="number" min="1" step="1" />
+            </div>
+            <div class="field">
+                <label for="cfg_daily_limit">Daily limit (USD)</label>
+                <input id="cfg_daily_limit" type="number" min="1" step="1" />
+            </div>
+
+            <div class="field">
+                <label for="cfg_enable_desktop_notifications">Desktop notifications</label>
+                <input id="cfg_enable_desktop_notifications" type="checkbox" />
+            </div>
+            <div class="field">
+                <label for="cfg_enable_discord_notifications">Discord notifications</label>
+                <input id="cfg_enable_discord_notifications" type="checkbox" />
+            </div>
+            <div class="field">
+                <label for="cfg_discord_webhook_url">Discord webhook URL <span id="cfg_discord_webhook_badge" style="font-weight:600;color:#6b7280;"></span></label>
+                <input id="cfg_discord_webhook_url" type="password" placeholder="https://discord.com/api/webhooks/..." />
+            </div>
+
+            <div class="field">
+                <label for="cfg_analyze_wallet_holdings">Analyze wallet holdings</label>
+                <input id="cfg_analyze_wallet_holdings" type="checkbox" />
+            </div>
+            <div class="field">
+                <label for="cfg_wallet_symbols_only">Wallet symbols only</label>
+                <input id="cfg_wallet_symbols_only" type="checkbox" />
+            </div>
+            <div class="field">
+                <label for="cfg_wallet_prioritize">Prioritize wallet symbols</label>
+                <input id="cfg_wallet_prioritize" type="checkbox" />
+            </div>
+            <div class="field">
+                <label for="cfg_wallet_min_usd_value">Wallet min USD value</label>
+                <input id="cfg_wallet_min_usd_value" type="number" min="0" step="1" />
+            </div>
+            <div class="field">
+                <label for="cfg_cg_cache">CoinGecko cache (sec)</label>
+                <input id="cfg_cg_cache" type="number" min="0" max="86400" step="1" />
+            </div>
+        </div>
+        <div class="settings-actions">
+            <button class="btn-secondary" onclick="loadConfig()">↻ Reload</button>
+            <button class="btn-start" onclick="saveConfig()">💾 Save</button>
+        </div>
+        <div id="cfgMessage" class="message" style="display:none;"></div>
+        <div class="hint">These settings save to <b>.env</b> next to the app (or next to the exe when packaged). Some changes may require restarting the bot/GUI to take effect.</div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script>
+        const socket = io();
+        
+        socket.on('connect', () => {
+            console.log('Connected to bot');
+            loadData();
+        });
+        
+        socket.on('bot_status', (data) => {
+            updateStatus(data.running);
+        });
+        
+        socket.on('analysis_update', (data) => {
+            displayOpportunities(data);
+        });
+        
+        socket.on('trade_update', (data) => {
+            addTrade(data);
+        });
+
+        socket.on('portfolio_update', (data) => {
+            displayPortfolio(data);
+        });
+        
+        socket.on('stats_update', (data) => {
+            updateStats(data);
+        });
+
+        function setMessage(text, ok=true) {
+            const el = document.getElementById('cfgMessage');
+            el.style.display = 'block';
+            el.className = 'message ' + (ok ? 'ok' : 'err');
+            el.textContent = text;
+        }
+
+        async function loadConfig() {
+            try {
+                const cfg = await fetch('/api/config').then(r => r.json());
+                if (typeof cfg.auto_trading === 'boolean') document.getElementById('cfg_auto_trading').checked = cfg.auto_trading;
+                if (cfg.check_interval !== undefined && cfg.check_interval !== null) document.getElementById('cfg_check_interval').value = cfg.check_interval;
+                if (cfg.min_confidence !== undefined && cfg.min_confidence !== null) document.getElementById('cfg_min_confidence').value = cfg.min_confidence;
+                if (cfg.max_trade_amount !== undefined && cfg.max_trade_amount !== null) document.getElementById('cfg_max_trade_amount').value = cfg.max_trade_amount;
+                if (cfg.daily_limit !== undefined && cfg.daily_limit !== null) document.getElementById('cfg_daily_limit').value = cfg.daily_limit;
+
+                if (typeof cfg.enable_desktop_notifications === 'boolean') document.getElementById('cfg_enable_desktop_notifications').checked = cfg.enable_desktop_notifications;
+                if (typeof cfg.enable_discord_notifications === 'boolean') document.getElementById('cfg_enable_discord_notifications').checked = cfg.enable_discord_notifications;
+                const badge = document.getElementById('cfg_discord_webhook_badge');
+                badge.textContent = cfg.discord_webhook_configured ? '(configured)' : '(not set)';
+                document.getElementById('cfg_discord_webhook_url').value = '';
+
+                if (typeof cfg.analyze_wallet_holdings === 'boolean') document.getElementById('cfg_analyze_wallet_holdings').checked = cfg.analyze_wallet_holdings;
+                if (typeof cfg.wallet_symbols_only === 'boolean') document.getElementById('cfg_wallet_symbols_only').checked = cfg.wallet_symbols_only;
+                if (typeof cfg.wallet_prioritize === 'boolean') document.getElementById('cfg_wallet_prioritize').checked = cfg.wallet_prioritize;
+                if (cfg.wallet_min_usd_value !== undefined && cfg.wallet_min_usd_value !== null) document.getElementById('cfg_wallet_min_usd_value').value = cfg.wallet_min_usd_value;
+                if (cfg.coingecko_snapshot_cache_seconds !== undefined && cfg.coingecko_snapshot_cache_seconds !== null) document.getElementById('cfg_cg_cache').value = cfg.coingecko_snapshot_cache_seconds;
+
+                setMessage('Loaded current settings.', true);
+            } catch (e) {
+                setMessage('Failed to load settings.', false);
+            }
+        }
+
+        async function saveConfig() {
+            const payload = {
+                auto_trading: document.getElementById('cfg_auto_trading').checked,
+                check_interval: Number(document.getElementById('cfg_check_interval').value),
+                min_confidence: Number(document.getElementById('cfg_min_confidence').value),
+                max_trade_amount: Number(document.getElementById('cfg_max_trade_amount').value),
+                daily_limit: Number(document.getElementById('cfg_daily_limit').value),
+                enable_desktop_notifications: document.getElementById('cfg_enable_desktop_notifications').checked,
+                enable_discord_notifications: document.getElementById('cfg_enable_discord_notifications').checked,
+                analyze_wallet_holdings: document.getElementById('cfg_analyze_wallet_holdings').checked,
+                wallet_symbols_only: document.getElementById('cfg_wallet_symbols_only').checked,
+                wallet_prioritize: document.getElementById('cfg_wallet_prioritize').checked,
+                wallet_min_usd_value: Number(document.getElementById('cfg_wallet_min_usd_value').value),
+                coingecko_snapshot_cache_seconds: Number(document.getElementById('cfg_cg_cache').value),
+            };
+
+            const discordUrl = (document.getElementById('cfg_discord_webhook_url').value || '').trim();
+            if (discordUrl.length > 0) {
+                payload.discord_webhook_url = discordUrl;
+            }
+
+            try {
+                const resp = await fetch('/api/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await resp.json();
+                if (!resp.ok || !data.success) {
+                    setMessage(data.message || 'Failed to save settings.', false);
+                    return;
+                }
+                setMessage(data.message || 'Saved.', true);
+            } catch (e) {
+                setMessage('Failed to save settings.', false);
+            }
+        }
+        
+        function updateStatus(running) {
+            const statusEl = document.getElementById('botStatus');
+            if (running) {
+                statusEl.className = 'status running';
+                statusEl.innerHTML = '<span class="status-dot"></span><span>Running</span>';
+            } else {
+                statusEl.className = 'status stopped';
+                statusEl.innerHTML = '<span class="status-dot"></span><span>Stopped</span>';
+            }
+        }
+        
+        function displayOpportunities(opportunities) {
+            const container = document.getElementById('opportunities');
+            if (!opportunities || opportunities.length === 0) {
+                container.innerHTML = '<div class="loading">No opportunities found</div>';
+                return;
+            }
+            
+            container.innerHTML = opportunities.slice(0, 5).map(opp => `
+                <div class="opportunity ${opp.recommendation.toLowerCase().replace('_', '-')}">
+                    <div class="opportunity-header">
+                        <span class="symbol">${opp.symbol}</span>
+                        <span class="price">$${opp.current_price.toLocaleString()}</span>
+                    </div>
+                    <div class="metrics">
+                        <div class="metric">
+                            <span class="metric-label">Score:</span>
+                            <span class="metric-value">${opp.profit_score.toFixed(1)}/100</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">24h Change:</span>
+                            <span class="metric-value ${opp.price_change_24h > 0 ? 'positive' : 'negative'}">
+                                ${opp.price_change_24h > 0 ? '+' : ''}${opp.price_change_24h.toFixed(2)}%
+                            </span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Momentum:</span>
+                            <span class="metric-value ${opp.momentum > 0 ? 'positive' : 'negative'}">
+                                ${opp.momentum > 0 ? '+' : ''}${opp.momentum.toFixed(2)}
+                            </span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Volatility:</span>
+                            <span class="metric-value">${opp.volatility.toFixed(2)}%</span>
+                        </div>
+                    </div>
+                    <span class="badge ${opp.recommendation.toLowerCase().replace('_', '-')}">
+                        ${opp.recommendation.replace('_', ' ')}
+                    </span>
+                </div>
+            `).join('');
+        }
+        
+        function addTrade(trade) {
+            const container = document.getElementById('trades');
+            if (container.querySelector('.loading')) {
+                container.innerHTML = '';
+            }
+            
+            const tradeEl = document.createElement('div');
+            tradeEl.className = 'trade';
+            tradeEl.innerHTML = `
+                <div class="trade-header">
+                    <span class="trade-type ${trade.type.toLowerCase()}">${trade.type}</span>
+                    <span>${trade.symbol}</span>
+                    <span>$${trade.amount_usd.toFixed(2)}</span>
+                </div>
+                <div style="font-size: 12px; color: #666;">
+                    ${new Date(trade.timestamp).toLocaleString()}
+                </div>
+            `;
+            
+            container.insertBefore(tradeEl, container.firstChild);
+            
+            // Keep only last 10 trades visible
+            while (container.children.length > 10) {
+                container.removeChild(container.lastChild);
+            }
+        }
+        
+        function updateStats(stats) {
+            if (stats.scan_count) document.getElementById('scanCount').textContent = stats.scan_count;
+            if (stats.trade_count) document.getElementById('tradeCount').textContent = stats.trade_count;
+            if (stats.profit_loss !== undefined) {
+                const plEl = document.getElementById('profitLoss');
+                plEl.textContent = `$${stats.profit_loss.toFixed(2)}`;
+                plEl.className = 'stat-value ' + (stats.profit_loss >= 0 ? 'positive' : 'negative');
+            }
+            if (stats.portfolio_value) {
+                document.getElementById('portfolioValue').textContent = `$${stats.portfolio_value.toFixed(2)}`;
+            }
+        }
+
+        function displayPortfolio(portfolio) {
+            const container = document.getElementById('portfolio');
+            if (!portfolio || Object.keys(portfolio).length === 0) {
+                container.innerHTML = '<div class="loading">No open positions</div>';
+                return;
+            }
+
+            const rows = Object.values(portfolio).map(pos => {
+                const sym = pos.symbol || '';
+                const entry = Number(pos.entry_price || 0);
+                const amt = Number(pos.amount || 0);
+                const when = pos.entry_date ? new Date(pos.entry_date).toLocaleString() : '';
+                return `
+                    <div class="trade">
+                        <div class="trade-header">
+                            <span><b>${sym}</b></span>
+                            <span>Entry: $${entry.toLocaleString()}</span>
+                            <span>Amt: ${amt.toFixed(6)}</span>
+                        </div>
+                        <div style="font-size: 12px; color: #666;">${when}</div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = rows.join('');
+        }
+
+        function displayWallet(payload) {
+            const container = document.getElementById('wallet');
+            if (!payload || payload.success !== true) {
+                const msg = payload && payload.message ? payload.message : 'Wallet not available';
+                container.innerHTML = `<div class="loading">${msg}</div>`;
+                return;
+            }
+
+            const holdings = payload.holdings || [];
+            if (holdings.length === 0) {
+                container.innerHTML = '<div class="loading">No wallet holdings found</div>';
+                return;
+            }
+
+            const header = `
+                <div class="trade" style="margin-bottom: 10px;">
+                    <div class="trade-header">
+                        <span><b>Total</b></span>
+                        <span>$${Number(payload.total_usd || 0).toLocaleString(undefined, {maximumFractionDigits: 2})}</span>
+                    </div>
+                </div>
+            `;
+
+            const rows = holdings.slice(0, 15).map(h => {
+                const sym = h.symbol || '';
+                const qty = Number(h.quantity || 0);
+                const price = Number(h.price_usd || 0);
+                const usd = Number(h.usd_value || 0);
+                return `
+                    <div class="trade">
+                        <div class="trade-header">
+                            <span><b>${sym}</b></span>
+                            <span>$${usd.toLocaleString(undefined, {maximumFractionDigits: 2})}</span>
+                        </div>
+                        <div style="font-size: 12px; color: #666;">
+                            Qty: ${qty.toLocaleString(undefined, {maximumFractionDigits: 8})} • Price: $${price.toLocaleString(undefined, {maximumFractionDigits: 8})}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = header + rows.join('');
+        }
+
+        async function loadWallet() {
+            try {
+                const wallet = await fetch('/api/wallet').then(r => r.json());
+                displayWallet(wallet);
+            } catch (e) {
+                displayWallet({success:false, message:'Failed to load wallet'});
+            }
+        }
+        
+        async function startBot() {
+            const response = await fetch('/api/start', { method: 'POST' });
+            const data = await response.json();
+            if (data.success) {
+                updateStatus(true);
+            }
+        }
+        
+        async function stopBot() {
+            const response = await fetch('/api/stop', { method: 'POST' });
+            const data = await response.json();
+            if (data.success) {
+                updateStatus(false);
+            }
+        }
+        
+        async function loadData() {
+            // Load initial data
+            const [status, analysis, trades, portfolio, wallet] = await Promise.all([
+                fetch('/api/status').then(r => r.json()),
+                fetch('/api/analysis').then(r => r.json()),
+                fetch('/api/trades').then(r => r.json()),
+                fetch('/api/portfolio').then(r => r.json()),
+                fetch('/api/wallet').then(r => r.json())
+            ]);
+            
+            updateStatus(status.running);
+            if (analysis) displayOpportunities(analysis);
+            if (trades) trades.forEach(trade => addTrade(trade));
+            displayPortfolio(portfolio);
+            displayWallet(wallet);
+        }
+        
+        // Load data on page load
+        loadData();
+
+        // Load config on page load
+        loadConfig();
+        
+        // Refresh data every 30 seconds
+        setInterval(loadData, 30000);
+    </script>
+</body>
+</html>

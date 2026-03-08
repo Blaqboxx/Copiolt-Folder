@@ -1,0 +1,30 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run Crypto Bot",
+			"type": "process",
+			"command": "C:/Users/Blaqq/OneDrive/Desktop/HTML Box/.venv/Scripts/python.exe",
+			"args": ["-u", "C:/Users/Blaqq/OneDrive/Desktop/HTML Box/crypto-bot/main.py"],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "none"
+		},
+		{
+			"label": "Crypto Bot Live",
+			"type": "shell",
+			"command": "& 'C:/Users/Blaqq/OneDrive/Desktop/HTML Box/.venv/Scripts/python.exe' -u 'c:/Users/Blaqq/OneDrive/Desktop/HTML Box/crypto-bot/main.py'",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "none"
+		},
+		{
+			"label": "Crypto Bot - Real Wallet",
+			"type": "shell",
+			"command": "& 'C:/Users/Blaqq/OneDrive/Desktop/HTML Box/.venv/Scripts/python.exe' -u 'c:/Users/Blaqq/OneDrive/Desktop/HTML Box/crypto-bot/main.py'",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "none"
+		}
+	]
+}

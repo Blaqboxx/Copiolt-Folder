@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Assistant UI (Dev Preview)</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 40px auto; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px #0001; padding: 24px; }
+        h1 { text-align: center; color: #333; }
+        .chat-box { height: 320px; overflow-y: auto; border: 1px solid #ddd; border-radius: 6px; padding: 12px; background: #fafafa; margin-bottom: 16px; }
+        .user { color: #1976d2; margin-bottom: 8px; }
+        .ai { color: #388e3c; margin-bottom: 8px; }
+        .input-row { display: flex; gap: 8px; }
+        input[type=text] { flex: 1; padding: 8px; border-radius: 4px; border: 1px solid #bbb; }
+        button { padding: 8px 16px; border: none; border-radius: 4px; background: #1976d2; color: #fff; cursor: pointer; }
+        button:disabled { background: #aaa; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI Assistant (Dev UI)</h1>
+        <div class="chat-box" id="chatBox"></div>
+        <form id="chatForm" class="input-row" autocomplete="off">
+            <input type="text" id="userInput" placeholder="Type your message..." autofocus required />
+            <button type="submit">Send</button>
+        </form>
+        <div style="margin-top:24px; text-align:center;">
+            <video id="andiWebcam" width="320" height="240" autoplay playsinline style="border-radius:8px; border:1px solid #bbb;"></video>
+            <div><small>Webcam preview (A.N.D.I)</small></div>
+        </div>
+    </div>
+    <script>
+        const chatBox = document.getElementById('chatBox');
+        const chatForm = document.getElementById('chatForm');
+        const userInput = document.getElementById('userInput');
+
+        function appendMessage(sender, text) {
+            const div = document.createElement('div');
+            div.className = sender;
+            div.textContent = (sender === 'user' ? 'You: ' : 'AI: ') + text;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        chatForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const text = userInput.value.trim();
+            if (!text) return;
+            appendMessage('user', text);
+            userInput.value = '';
+            // Simulate AI response (replace with backend call)
+            setTimeout(() => {
+                appendMessage('ai', 'This is a placeholder response.');
+            }, 600);
+        });
+
+        // Webcam integration
+        const andiWebcam = document.getElementById('andiWebcam');
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(function(stream) {
+                    andiWebcam.srcObject = stream;
+                })
+                .catch(function(err) {
+                    andiWebcam.parentElement.innerHTML = '<div style="color:#c00">Webcam access denied or unavailable.</div>';
+                });
+        } else {
+            andiWebcam.parentElement.innerHTML = '<div style="color:#c00">Webcam not supported in this browser.</div>';
+        }
+    </script>
+</body>
+</html>
