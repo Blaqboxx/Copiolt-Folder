@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANDIE Operator Console</title>
+<style>
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --border: #30363d;
+  --text: #c9d1d9;
+  --text-dim: #8b949e;
+  --accent: #58a6ff;
+  --green: #3fb950;
+  --yellow: #d29922;
+  --red: #f85149;
+  --orange: #db6d28;
+  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --mono: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+/* Header */
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.header h1 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.5px;
+}
+.header .status-row {
+  display: flex;
+  gap: 16px;
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.header .status-row .dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.dot-green { background: var(--green); }
+.dot-yellow { background: var(--yellow); }
+.dot-red { background: var(--red); }
+
+/* Tabs */
+.tabs {
+  display: flex;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  overflow-x: auto;
+}
+.tab {
+  padding: 10px 20px;
+  font-size: 13px;
+  color: var(--text-dim);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+  white-space: nowrap;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  font-family: var(--font);
+}
+.tab:hover { color: var(--text); }
+.tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.tab .badge {
+  background: var(--red);
+  color: #fff;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+/* Content */
+.content { padding: 20px 24px; max-width: 1400px; }
+
+.panel {
+  display: none;
+}
+.panel.active { display: block; }
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.card h2 {
+  font-size: 14px;
+  color: var(--accent);
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+.card h3 {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+
+/* Health grid */
+.health-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.health-cell {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px;
+  text-align: center;
+}
+.health-cell .label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.health-cell .value {
+  font-size: 20px;
+  font-weight: 600;
+  font-family: var(--mono);
+}
+
+/* Table */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+th {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+tr:hover { background: rgba(88,166,255,0.04); }
+
+/* Decision badges */
+.badge-allow {
+  background: rgba(63,185,80,0.15);
+  color: var(--green);
+  padding: 2px 8px; border-radius: 4px;
+  font-size: 11px; font-weight: 600;
+}
+.badge-pause {
+  background: rgba(210,153,34,0.15);
+  color: var(--yellow);
+  padding: 2px 8px; border-radius: 4px;
+  font-size: 11px; font-weight: 600;
+}
+.badge-deny {
+  background: rgba(248,81,73,0.15);
+  color: var(--red);
+  padding: 2px 8px; border-radius: 4px;
+  font-size: 11px; font-weight: 600;
+}
+
+/* Risk chips */
+.risk-0 { color: var(--green); }
+.risk-1 { color: var(--accent); }
+.risk-2 { color: var(--yellow); }
+.risk-3 { color: var(--red); }
+
+/* Buttons */
+.btn {
+  padding: 5px 14px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: var(--font);
+  font-weight: 500;
+  transition: background 0.15s, border-color 0.15s;
+}
+.btn-approve {
+  background: rgba(63,185,80,0.12);
+  color: var(--green);
+  border-color: var(--green);
+}
+.btn-approve:hover { background: rgba(63,185,80,0.25); }
+.btn-deny-action {
+  background: rgba(248,81,73,0.12);
+  color: var(--red);
+  border-color: var(--red);
+}
+.btn-deny-action:hover { background: rgba(248,81,73,0.25); }
+.btn-primary {
+  background: rgba(88,166,255,0.12);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.btn-primary:hover { background: rgba(88,166,255,0.25); }
+
+/* Intent tester */
+.intent-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.intent-bar input {
+  flex: 1;
+  padding: 8px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  outline: none;
+}
+.intent-bar input:focus { border-color: var(--accent); }
+.intent-result {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px;
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+  max-height: 400px;
+  overflow-y: auto;
+  color: var(--text-dim);
+}
+.intent-result.has-data { color: var(--text); }
+
+/* Chain badge */
+.chain-ok { color: var(--green); }
+.chain-bad { color: var(--red); }
+
+/* Refresh indicator */
+.refresh-info {
+  font-size: 11px;
+  color: var(--text-dim);
+  text-align: right;
+  margin-bottom: 8px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <h1>ANDIE OPERATOR CONSOLE</h1>
+  <div class="status-row" id="header-status">
+    <span><span class="dot dot-green"></span>Loading...</span>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs" id="tab-bar">
+  <button class="tab active" data-panel="live">Live Trace</button>
+  <button class="tab" data-panel="decisions">Sentinel Decisions</button>
+  <button class="tab" data-panel="audit">Audit Explorer</button>
+  <button class="tab" data-panel="tools">Tool Registry</button>
+  <button class="tab" data-panel="approvals">Approvals <span class="badge" id="approval-badge" style="display:none">0</span></button>
+  <button class="tab" data-panel="video">Video Feed</button>
+  <button class="tab" data-panel="audio">Audio</button>
+  <button class="tab" data-panel="intent">Intent Tester</button>
+</div>
+
+<!-- Content -->
+<div class="content">
+
+  <!-- TAB: Live Trace -->
+  <div class="panel active" id="panel-live">
+    <div class="health-grid" id="health-grid"></div>
+    <div class="card" style="margin-top:16px">
+      <h2>Recent Activity</h2>
+      <div class="refresh-info">Auto-refreshes every 5s</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Trace ID</th>
+            <th>Agent</th>
+            <th>Action</th>
+            <th>Decision</th>
+            <th>Rule</th>
+          </tr>
+        </thead>
+        <tbody id="live-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB: Sentinel Decisions -->
+  <div class="panel" id="panel-decisions">
+    <div class="card">
+      <h2>Sentinel Decision Stream</h2>
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <button class="btn btn-primary" onclick="loadDecisions()">All</button>
+        <button class="btn btn-approve" onclick="loadDecisions('ALLOW')">ALLOW</button>
+        <button class="btn" style="background:rgba(210,153,34,0.12);color:var(--yellow);border-color:var(--yellow)" onclick="loadDecisions('PAUSE')">PAUSE</button>
+        <button class="btn btn-deny-action" onclick="loadDecisions('DENY')">DENY</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Agent</th>
+            <th>Action</th>
+            <th>Target</th>
+            <th>Decision</th>
+            <th>Reason</th>
+          </tr>
+        </thead>
+        <tbody id="decisions-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB: Audit Explorer -->
+  <div class="panel" id="panel-audit">
+    <div class="card">
+      <h2>Audit Chain</h2>
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px">
+        <button class="btn btn-primary" onclick="verifyChain()">Verify Chain Integrity</button>
+        <span id="chain-result"></span>
+      </div>
+      <div id="audit-stats" class="health-grid" style="margin-bottom:16px"></div>
+    </div>
+    <div class="card">
+      <h2>Entries</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Time</th>
+            <th>Agent</th>
+            <th>Action</th>
+            <th>Result</th>
+            <th>Target</th>
+            <th>Hash</th>
+          </tr>
+        </thead>
+        <tbody id="audit-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB: Tool Registry -->
+  <div class="panel" id="panel-tools">
+    <div class="card">
+      <h2>V.A.L Tool Contracts</h2>
+      <table>
+        <thead>
+          <tr><th>Tool</th><th>Risk</th><th>Sentinel</th><th>Description</th></tr>
+        </thead>
+        <tbody id="val-tools-body"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>ANDIE Intent Manifest</h2>
+      <table>
+        <thead>
+          <tr><th>Intent</th><th>Risk</th><th>Sentinel</th><th>Patterns</th></tr>
+        </thead>
+        <tbody id="andie-tools-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB: Approvals -->
+  <div class="panel" id="panel-approvals">
+    <div class="card">
+      <h2>Pending Approvals</h2>
+      <div class="refresh-info">Auto-refreshes every 5s</div>
+      <div id="approvals-list"></div>
+      <div id="approvals-empty" style="color:var(--text-dim);font-size:13px;padding:20px 0;text-align:center">
+        No pending approvals
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Video Feed -->
+  <div class="panel" id="panel-video">
+    <div class="card">
+      <h2>Live Camera Feed</h2>
+      <p style="font-size:12px;color:var(--text-dim);margin-bottom:12px">
+        MJPEG stream from ANDIE's default camera. Click Snapshot for a still capture.
+      </p>
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <button class="btn btn-primary" id="btn-stream-toggle" onclick="toggleStream()">Start Stream</button>
+        <button class="btn" style="background:rgba(88,166,255,0.08);color:var(--accent);border-color:var(--border)" onclick="takeSnapshot()">Snapshot</button>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px;text-align:center;min-height:360px;display:flex;align-items:center;justify-content:center">
+        <img id="video-stream" style="max-width:100%;border-radius:4px;display:none" alt="Camera feed">
+        <span id="video-placeholder" style="color:var(--text-dim);font-size:13px">Click "Start Stream" to begin</span>
+      </div>
+    </div>
+    <div class="card" id="snapshot-card" style="display:none">
+      <h2>Snapshot</h2>
+      <div style="text-align:center">
+        <img id="snapshot-img" style="max-width:100%;border-radius:4px" alt="Snapshot">
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Audio -->
+  <div class="panel" id="panel-audio">
+    <div class="card">
+      <h2>Microphone Status</h2>
+      <div id="audio-devices" class="health-grid" style="margin-bottom:16px">
+        <div class="health-cell">
+          <div class="label">Status</div>
+          <div class="value" style="font-size:14px;color:var(--text-dim)">Loading...</div>
+        </div>
+      </div>
+      <h3>Detected Devices</h3>
+      <ul id="mic-list" style="list-style:none;padding:0;font-family:var(--mono);font-size:12px;color:var(--text-dim)"></ul>
+    </div>
+    <div class="card">
+      <h2>Speech-to-Text Test</h2>
+      <p style="font-size:12px;color:var(--text-dim);margin-bottom:12px">
+        Click "Listen" to capture a short phrase via ANDIE's microphone and Google STT.
+      </p>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
+        <button class="btn btn-primary" id="btn-listen" onclick="doListen()">Listen</button>
+        <span id="listen-status" style="font-size:12px;color:var(--text-dim)"></span>
+      </div>
+      <div class="intent-result" id="listen-result">Results will appear here...</div>
+    </div>
+  </div>
+
+  <!-- TAB: Intent Tester (continued) -->
+  <div class="panel" id="panel-intent">
+    <div class="card">
+      <h2>ANDIE Intent Tester</h2>
+      <p style="font-size:12px;color:var(--text-dim);margin-bottom:12px">
+        Type a natural language command to see how ANDIE classifies it.
+      </p>
+      <div class="intent-bar">
+        <input type="text" id="intent-input" placeholder="e.g. create file notes/idea.txt with my thoughts"
+               onkeydown="if(event.key==='Enter')testIntent()">
+        <button class="btn btn-primary" onclick="testIntent()">Test</button>
+      </div>
+      <div class="intent-result" id="intent-result">Results will appear here...</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const API = '';  // same origin
+
+// ── Tab switching ──────────────────────────────────────────────
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-' + tab.dataset.panel).classList.add('active');
+  });
+});
+
+// ── Helpers ────────────────────────────────────────────────────
+function decisionBadge(d) {
+  const cls = d === 'ALLOW' ? 'badge-allow' : d === 'PAUSE' ? 'badge-pause' : 'badge-deny';
+  return `<span class="${cls}">${esc(d)}</span>`;
+}
+function riskChip(level) {
+  return `<span class="risk-${level}">Tier ${level}</span>`;
+}
+function shortTime(ts) {
+  if (!ts) return '—';
+  try { return new Date(ts).toLocaleTimeString(); } catch { return ts.slice(11, 19); }
+}
+function shortTrace(t) {
+  if (!t) return '—';
+  return t.length > 28 ? t.slice(0, 28) + '…' : t;
+}
+function esc(s) {
+  if (s == null) return '';
+  const d = document.createElement('div');
+  d.textContent = String(s);
+  return d.innerHTML;
+}
+
+// ── Health / Live Trace ────────────────────────────────────────
+async function loadHealth() {
+  try {
+    const r = await fetch(API + '/api/health');
+    const h = await r.json();
+
+    document.getElementById('header-status').innerHTML = `
+      <span><span class="dot dot-green"></span>ANDIE ${esc(h.andie)}</span>
+      <span><span class="dot dot-green"></span>V.A.L ${esc(h.val)}</span>
+      <span><span class="dot dot-green"></span>Sentinel ${esc(h.sentinel)}</span>
+      <span style="color:${h.audit_chain_valid ? 'var(--green)' : 'var(--red)'}">
+        Chain: ${h.audit_chain_valid ? 'VALID' : 'BROKEN'}
+      </span>
+      <span>${esc(h.policy_version)}</span>
+    `;
+
+    document.getElementById('health-grid').innerHTML = `
+      <div class="health-cell">
+        <div class="label">ANDIE</div>
+        <div class="value" style="color:var(--green)">${esc(h.andie).toUpperCase()}</div>
+      </div>
+      <div class="health-cell">
+        <div class="label">V.A.L</div>
+        <div class="value" style="color:var(--green)">${esc(h.val).toUpperCase()}</div>
+      </div>
+      <div class="health-cell">
+        <div class="label">Sentinel</div>
+        <div class="value" style="color:var(--green)">${esc(h.sentinel).toUpperCase()}</div>
+      </div>
+      <div class="health-cell">
+        <div class="label">Audit Chain</div>
+        <div class="value" style="color:${h.audit_chain_valid ? 'var(--green)' : 'var(--red)'}">
+          ${h.audit_chain_valid ? 'VALID' : 'BROKEN'}
+        </div>
+      </div>
+      <div class="health-cell">
+        <div class="label">Pending Approvals</div>
+        <div class="value" style="color:${h.pending_approvals > 0 ? 'var(--yellow)' : 'var(--text-dim)'}">
+          ${h.pending_approvals}
+        </div>
+      </div>
+      <div class="health-cell">
+        <div class="label">Policy</div>
+        <div class="value" style="font-size:14px;color:var(--accent)">${esc(h.policy_version)}</div>
+      </div>
+    `;
+
+    // Update approval badge
+    const badge = document.getElementById('approval-badge');
+    if (h.pending_approvals > 0) {
+      badge.textContent = h.pending_approvals;
+      badge.style.display = 'inline';
+    } else {
+      badge.style.display = 'none';
+    }
+  } catch (e) {
+    document.getElementById('header-status').innerHTML =
+      '<span><span class="dot dot-red"></span>Connection failed</span>';
+  }
+}
+
+async function loadLiveTrace() {
+  try {
+    const r = await fetch(API + '/api/decisions?limit=30');
+    const d = await r.json();
+    const body = document.getElementById('live-body');
+    if (!d.entries || d.entries.length === 0) {
+      body.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-dim)">No activity yet</td></tr>';
+      return;
+    }
+    body.innerHTML = d.entries.map(e => `
+      <tr>
+        <td>${shortTime(e.timestamp)}</td>
+        <td title="${esc(e.trace_id || '')}">${shortTrace(e.trace_id || '')}</td>
+        <td>${esc(e.requesting_agent)}</td>
+        <td>${esc(e.requested_action)}</td>
+        <td>${decisionBadge(e.policy_result)}</td>
+        <td style="color:var(--text-dim);font-size:11px">${esc(e.triggered_rule)}</td>
+      </tr>
+    `).join('');
+  } catch {}
+}
+
+// ── Sentinel Decisions ─────────────────────────────────────────
+async function loadDecisions(filter) {
+  try {
+    let url = API + '/api/decisions?limit=100';
+    if (filter) url += '&result=' + filter;
+    const r = await fetch(url);
+    const d = await r.json();
+    const body = document.getElementById('decisions-body');
+    if (!d.entries || d.entries.length === 0) {
+      body.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-dim)">No entries</td></tr>';
+      return;
+    }
+    body.innerHTML = d.entries.map(e => `
+      <tr>
+        <td>${shortTime(e.timestamp)}</td>
+        <td>${esc(e.requesting_agent)}</td>
+        <td>${esc(e.requested_action)}</td>
+        <td style="color:var(--text-dim)">${esc(e.target_path || '—')}</td>
+        <td>${decisionBadge(e.policy_result)}</td>
+        <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-dim)"
+            title="${esc(e.reason)}">${esc(e.reason)}</td>
+      </tr>
+    `).join('');
+  } catch {}
+}
+
+// ── Audit Explorer ─────────────────────────────────────────────
+async function loadAudit() {
+  try {
+    const [rEntries, rStats] = await Promise.all([
+      fetch(API + '/api/audit?limit=100'),
+      fetch(API + '/api/audit/stats'),
+    ]);
+    const entries = await rEntries.json();
+    const stats = await rStats.json();
+
+    // Stats grid
+    const sg = document.getElementById('audit-stats');
+    sg.innerHTML = `
+      <div class="health-cell">
+        <div class="label">Total Entries</div>
+        <div class="value">${stats.total_entries || 0}</div>
+      </div>
+      <div class="health-cell">
+        <div class="label">ALLOW</div>
+        <div class="value" style="color:var(--green)">${(stats.results || {}).ALLOW || 0}</div>
+      </div>
+      <div class="health-cell">
+        <div class="label">PAUSE</div>
+        <div class="value" style="color:var(--yellow)">${(stats.results || {}).PAUSE || 0}</div>
+      </div>
+      <div class="health-cell">
+        <div class="label">DENY</div>
+        <div class="value" style="color:var(--red)">${(stats.results || {}).DENY || 0}</div>
+      </div>
+    `;
+
+    // Entries table
+    const body = document.getElementById('audit-body');
+    const list = entries.entries || [];
+    if (list.length === 0) {
+      body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-dim)">No entries</td></tr>';
+      return;
+    }
+    body.innerHTML = list.map(e => `
+      <tr>
+        <td>${e.sequence_number || '—'}</td>
+        <td>${shortTime(e.timestamp)}</td>
+        <td>${esc(e.requesting_agent)}</td>
+        <td>${esc(e.requested_action)}</td>
+        <td>${decisionBadge(e.policy_result)}</td>
+        <td style="color:var(--text-dim)">${esc(e.target_path || '—')}</td>
+        <td style="color:var(--text-dim);font-size:10px" title="${esc(e.entry_hash || '')}">${(e.entry_hash || '').slice(0, 12)}…</td>
+      </tr>
+    `).join('');
+  } catch {}
+}
+
+async function verifyChain() {
+  try {
+    const r = await fetch(API + '/api/audit/verify');
+    const d = await r.json();
+    const el = document.getElementById('chain-result');
+    if (d.chain_valid) {
+      el.innerHTML = `<span class="chain-ok">VALID — ${d.total_entries} entries, chain intact</span>`;
+    } else {
+      el.innerHTML = `<span class="chain-bad">BROKEN at sequence #${d.first_invalid_sequence}</span>`;
+    }
+  } catch {}
+}
+
+// ── Tool Registry ──────────────────────────────────────────────
+async function loadTools() {
+  try {
+    const r = await fetch(API + '/api/tools');
+    const d = await r.json();
+
+    document.getElementById('val-tools-body').innerHTML = (d.val_tools || []).map(t => `
+      <tr>
+        <td>${esc(t.name)}</td>
+        <td>${riskChip(t.risk_level)}</td>
+        <td>${t.requires_sentinel ? '<span style="color:var(--yellow)">Yes</span>' : '<span style="color:var(--text-dim)">No</span>'}</td>
+        <td style="color:var(--text-dim)">${esc(t.description)}</td>
+      </tr>
+    `).join('');
+
+    document.getElementById('andie-tools-body').innerHTML = (d.andie_intents || []).map(t => `
+      <tr>
+        <td>${esc(t.name)}</td>
+        <td>${riskChip(t.risk_level)}</td>
+        <td>${t.requires_sentinel ? '<span style="color:var(--yellow)">Yes</span>' : '<span style="color:var(--text-dim)">No</span>'}</td>
+        <td style="color:var(--text-dim);font-size:11px">${(t.patterns || []).map(p => esc(p)).join(' | ')}</td>
+      </tr>
+    `).join('');
+  } catch {}
+}
+
+// ── Approvals ──────────────────────────────────────────────────
+async function loadApprovals() {
+  try {
+    const r = await fetch(API + '/api/approvals');
+    const d = await r.json();
+    const list = d.pending || [];
+    const container = document.getElementById('approvals-list');
+    const empty = document.getElementById('approvals-empty');
+
+    if (list.length === 0) {
+      container.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+    container.innerHTML = list.map(a => `
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:16px">
+        <div style="flex:1">
+          <div style="font-family:var(--mono);font-size:13px;color:var(--yellow)">${esc(a.action)}</div>
+          <div style="font-size:11px;color:var(--text-dim);margin-top:4px">
+            Agent: ${esc(a.agent)} &middot; Trace: ${shortTrace(a.trace_id)} &middot; ${shortTime(a.timestamp)}
+          </div>
+        </div>
+        <button class="btn btn-approve" onclick="resolveApproval('${esc(a.trace_id)}','approve')">Approve</button>
+        <button class="btn btn-deny-action" onclick="resolveApproval('${esc(a.trace_id)}','deny')">Deny</button>
+      </div>
+    `).join('');
+  } catch {}
+}
+
+async function resolveApproval(traceId, action) {
+  try {
+    await fetch(API + '/api/approvals/' + encodeURIComponent(traceId), {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({action}),
+    });
+    loadApprovals();
+    loadHealth();
+  } catch {}
+}
+
+// ── Intent Tester ──────────────────────────────────────────────
+async function testIntent() {
+  const input = document.getElementById('intent-input');
+  const result = document.getElementById('intent-result');
+  const q = input.value.trim();
+  if (!q) return;
+
+  result.textContent = 'Processing...';
+  result.classList.remove('has-data');
+  try {
+    const r = await fetch(API + '/api/intent?q=' + encodeURIComponent(q));
+    const d = await r.json();
+    result.textContent = JSON.stringify(d, null, 2);
+    result.classList.add('has-data');
+  } catch (e) {
+    result.textContent = 'Error: ' + e.message;
+  }
+}
+
+// ── Video Feed ─────────────────────────────────────────────────
+let streamActive = false;
+
+function toggleStream() {
+  const img = document.getElementById('video-stream');
+  const ph = document.getElementById('video-placeholder');
+  const btn = document.getElementById('btn-stream-toggle');
+
+  if (streamActive) {
+    img.src = '';
+    img.style.display = 'none';
+    ph.style.display = 'inline';
+    btn.textContent = 'Start Stream';
+    streamActive = false;
+  } else {
+    img.src = API + '/api/video_feed';
+    img.style.display = 'block';
+    ph.style.display = 'none';
+    btn.textContent = 'Stop Stream';
+    streamActive = true;
+  }
+}
+
+function takeSnapshot() {
+  const card = document.getElementById('snapshot-card');
+  const img = document.getElementById('snapshot-img');
+  img.src = API + '/api/video/snapshot?' + Date.now();
+  card.style.display = 'block';
+}
+
+// ── Audio ──────────────────────────────────────────────────────
+async function loadAudioStatus() {
+  try {
+    const r = await fetch(API + '/api/audio/status');
+    const d = await r.json();
+
+    document.getElementById('audio-devices').innerHTML = `
+      <div class="health-cell">
+        <div class="label">Status</div>
+        <div class="value" style="font-size:14px;color:${d.available ? 'var(--green)' : 'var(--red)'}">
+          ${d.available ? 'AVAILABLE' : 'UNAVAILABLE'}
+        </div>
+      </div>
+      <div class="health-cell">
+        <div class="label">Devices</div>
+        <div class="value">${d.devices.length}</div>
+      </div>
+    `;
+
+    const list = document.getElementById('mic-list');
+    list.innerHTML = d.devices.map((m, i) =>
+      '<li style="padding:4px 0;border-bottom:1px solid var(--border)">' +
+      '<span style="color:var(--accent);margin-right:8px">#' + i + '</span>' +
+      esc(m) + '</li>'
+    ).join('');
+  } catch {
+    document.getElementById('audio-devices').innerHTML =
+      '<div class="health-cell"><div class="label">Status</div>' +
+      '<div class="value" style="font-size:14px;color:var(--red)">ERROR</div></div>';
+  }
+}
+
+async function doListen() {
+  const btn = document.getElementById('btn-listen');
+  const status = document.getElementById('listen-status');
+  const result = document.getElementById('listen-result');
+
+  btn.disabled = true;
+  status.textContent = 'Listening...';
+  status.style.color = 'var(--yellow)';
+  result.textContent = '';
+  result.classList.remove('has-data');
+
+  try {
+    const r = await fetch(API + '/api/audio/listen?timeout=3&phrase_limit=5');
+    const d = await r.json();
+    if (d.status === 'ok') {
+      status.textContent = 'Recognised speech';
+      status.style.color = 'var(--green)';
+      result.textContent = d.text;
+      result.classList.add('has-data');
+    } else if (d.status === 'silence') {
+      status.textContent = 'No speech detected (silence)';
+      status.style.color = 'var(--text-dim)';
+      result.textContent = '(silence)';
+    } else {
+      status.textContent = 'Could not recognise speech';
+      status.style.color = 'var(--orange)';
+      result.textContent = '(unrecognised)';
+    }
+  } catch (e) {
+    status.textContent = 'Error: ' + e.message;
+    status.style.color = 'var(--red)';
+    result.textContent = 'Error: ' + e.message;
+  }
+  btn.disabled = false;
+}
+
+// ── Bootstrap + auto-refresh ───────────────────────────────────
+async function refresh() {
+  await loadHealth();
+  await loadLiveTrace();
+  loadApprovals();  // fire and forget
+}
+
+// Initial load
+refresh();
+loadDecisions();
+loadAudit();
+loadTools();
+loadAudioStatus();
+
+// Auto-refresh every 5s
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>

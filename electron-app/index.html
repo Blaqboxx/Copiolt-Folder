@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agent Dashboard</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f4f6fa;
+            color: #222;
+        }
+        .sidebar {
+            position: fixed;
+            left: 0; top: 0; bottom: 0;
+            width: 220px;
+            background: #232946;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            padding-top: 32px;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.04);
+        }
+        .sidebar h2 {
+            margin: 0 0 32px 0;
+            font-size: 1.4em;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+        .sidebar nav {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            padding: 0 24px;
+        }
+        .sidebar nav a {
+            color: #eebbc3;
+            text-decoration: none;
+            font-size: 1.1em;
+            padding: 8px 0;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+        .sidebar nav a:hover {
+            background: #393e6a;
+        }
+        .main {
+            margin-left: 220px;
+            padding: 36px 40px;
+        }
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 32px;
+        }
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(35,41,70,0.07);
+            padding: 28px 24px 20px 24px;
+            display: flex;
+            flex-direction: column;
+            min-height: 180px;
+        }
+        .card h3 {
+            margin: 0 0 12px 0;
+            font-size: 1.2em;
+            color: #232946;
+        }
+        .card .status {
+            font-size: 1.05em;
+            margin-bottom: 8px;
+        }
+        .profile-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 12px;
+            border: 2px solid #eebbc3;
+        }
+        @media (max-width: 700px) {
+            .main { padding: 18px 6px; }
+            .sidebar { width: 100px; }
+            .sidebar h2 { font-size: 1em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>AI Agent</h2>
+        <nav>
+            <a href="#tasks">Tasks</a>
+            <a href="#scores">Scores</a>
+            <a href="#actions">Actions</a>
+            <a href="#logs">Logs</a>
+        </nav>
+    </div>
+    <div class="main">
+        <h1>System Dashboard</h1>
+        <div class="dashboard">
+            <div class="card">
+                <h3>STT Status</h3>
+                <div class="status">Streaming: <b>Active</b></div>
+                <div>Encrypted storage enabled</div>
+            </div>
+            <div class="card">
+                <h3>Knowledge Graph</h3>
+                <div class="status">Entities: <b>42</b></div>
+                <div>Lineage: Conversation → Task</div>
+            </div>
+            <div class="card">
+                <h3>Scoring Engine</h3>
+                <div class="status">Top Task: <b>Urgent Email</b></div>
+                <div>Domain: <b>Communication</b></div>
+            </div>
+            <div class="card">
+                <h3>Personality Router</h3>
+                <div class="status">Mode: <b>Advisor</b></div>
+                <div>Dynamic selection enabled</div>
+            </div>
+            <div class="card">
+                <h3>Sandboxed Executor</h3>
+                <div class="status">Level: <b>1-2</b></div>
+                <div>Safe file ops, calendar API</div>
+            </div>
+            <div class="card">
+                <h3>Audit Log</h3>
+                <div class="status">Last Action: <b>File Created</b></div>
+                <div>All actions logged with timestamp</div>
+            </div>
+            <div class="card">
+                <h3>User Profile</h3>
+                <img src="../images/Dog.jfif" alt="Profile" class="profile-img">
+                <div>Welcome, Operator!</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
